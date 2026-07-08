@@ -15,6 +15,9 @@ export interface MenuCategory {
   description: string;
 }
 
+export type MenuItemAvailability = "active" | "hidden" | "sold-out";
+export type MenuItemPreparationStation = "Kitchen" | "Bar" | "Dessert";
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -22,6 +25,8 @@ export interface MenuItem {
   priceDzd: number;
   categoryId: string;
   tags: string[];
+  availability: MenuItemAvailability;
+  preparationStation: MenuItemPreparationStation;
 }
 
 export interface Table {
@@ -29,6 +34,46 @@ export interface Table {
   number: number;
   seats: number;
   zone: string;
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  description: string;
+  order: number;
+}
+
+export interface TagOption {
+  id: string;
+  label: string;
+}
+
+export interface AdminTable {
+  id: string;
+  number: number;
+  seats: number;
+  zone: string;
+  qrLink: string;
+  status: "active" | "disabled";
+}
+
+export interface RestaurantSettings {
+  name: string;
+  logoPlaceholder: string;
+  primaryColor: string;
+  currency: string;
+  serviceFee: number;
+  taxRate: number;
+  defaultLanguage: string;
+  languages: string[];
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  role: string;
+  area: string;
+  status: "active" | "disabled";
 }
 
 export interface OrderItemDraft {

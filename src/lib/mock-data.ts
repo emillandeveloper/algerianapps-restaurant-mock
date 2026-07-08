@@ -1,11 +1,16 @@
 import type {
+  AdminCategory,
+  AdminTable,
   KitchenTicket,
   ManagerMetric,
   MenuCategory,
   MenuItem,
   Order,
   RestaurantInfo,
+  RestaurantSettings,
+  StaffMember,
   Table,
+  TagOption,
   WaiterRequest,
 } from "@/lib/types";
 
@@ -19,8 +24,33 @@ export const restaurantInfo: RestaurantInfo = {
 export const menuCategories: MenuCategory[] = [
   { id: "starters", name: "Starters", description: "Warm welcomes and light bites" },
   { id: "mains", name: "Mains", description: "Signature plates and tajines" },
-  { id: "drinks", name: "Drinks", description: "Fresh juices and traditional teas" },
+  { id: "grill", name: "Grill", description: "Sizzling favorites from the grill" },
   { id: "desserts", name: "Desserts", description: "Sweet finishes" },
+  { id: "drinks", name: "Drinks", description: "Fresh juices and traditional teas" },
+  { id: "hot-drinks", name: "Hot Drinks", description: "Tea, coffee, and warming specials" },
+  { id: "traditional", name: "Traditional Dishes", description: "Classic regional recipes" },
+];
+
+export const adminCategories: AdminCategory[] = [
+  { id: "starters", name: "Starters", description: "Warm welcomes and light bites", order: 1 },
+  { id: "mains", name: "Mains", description: "Signature plates and tajines", order: 2 },
+  { id: "grill", name: "Grill", description: "Sizzling favorites from the grill", order: 3 },
+  { id: "desserts", name: "Desserts", description: "Sweet finishes", order: 4 },
+  { id: "drinks", name: "Drinks", description: "Fresh juices and traditional teas", order: 5 },
+];
+
+export const adminTags: TagOption[] = [
+  { id: "popular", label: "Popular" },
+  { id: "spicy", label: "Spicy" },
+  { id: "vegetarian", label: "Vegetarian" },
+  { id: "vegan", label: "Vegan" },
+  { id: "halal", label: "Halal" },
+  { id: "gluten-free", label: "Gluten Free" },
+  { id: "chefs-choice", label: "Chef’s Choice" },
+  { id: "new", label: "New" },
+  { id: "traditional", label: "Traditional" },
+  { id: "ramadan-special", label: "Ramadan Special" },
+  { id: "local-favorite", label: "Local Favorite" },
 ];
 
 export const menuItems: MenuItem[] = [
@@ -31,6 +61,8 @@ export const menuItems: MenuItem[] = [
     priceDzd: 1800,
     categoryId: "starters",
     tags: ["popular", "hearty"],
+    availability: "active",
+    preparationStation: "Kitchen",
   },
   {
     id: "bourek",
@@ -39,6 +71,8 @@ export const menuItems: MenuItem[] = [
     priceDzd: 1300,
     categoryId: "starters",
     tags: ["vegetarian", "popular"],
+    availability: "active",
+    preparationStation: "Kitchen",
   },
   {
     id: "couscous-royal",
@@ -47,6 +81,8 @@ export const menuItems: MenuItem[] = [
     priceDzd: 4200,
     categoryId: "mains",
     tags: ["signature", "family"],
+    availability: "active",
+    preparationStation: "Kitchen",
   },
   {
     id: "chicken-tajine",
@@ -55,22 +91,28 @@ export const menuItems: MenuItem[] = [
     priceDzd: 3200,
     categoryId: "mains",
     tags: ["popular", "spicy"],
+    availability: "active",
+    preparationStation: "Kitchen",
   },
   {
     id: "merguez",
     name: "Grilled Merguez",
     description: "Smoky lamb sausages served with grilled peppers.",
     priceDzd: 2600,
-    categoryId: "mains",
+    categoryId: "grill",
     tags: ["spicy", "grill"],
+    availability: "active",
+    preparationStation: "Kitchen",
   },
   {
     id: "mint-tea",
     name: "Mint Tea",
     description: "Fresh mint and green tea with a citrus finish.",
     priceDzd: 800,
-    categoryId: "drinks",
+    categoryId: "hot-drinks",
     tags: ["traditional", "refreshing"],
+    availability: "active",
+    preparationStation: "Bar",
   },
   {
     id: "hamoud-boualem",
@@ -79,6 +121,8 @@ export const menuItems: MenuItem[] = [
     priceDzd: 900,
     categoryId: "drinks",
     tags: ["signature"],
+    availability: "hidden",
+    preparationStation: "Bar",
   },
   {
     id: "lava-cake",
@@ -87,7 +131,35 @@ export const menuItems: MenuItem[] = [
     priceDzd: 1700,
     categoryId: "desserts",
     tags: ["dessert", "popular"],
+    availability: "sold-out",
+    preparationStation: "Dessert",
   },
+];
+
+export const adminTables: AdminTable[] = [
+  { id: "table-8", number: 8, seats: 4, zone: "Terrace", qrLink: "/table/8", status: "active" },
+  { id: "table-12", number: 12, seats: 2, zone: "Window", qrLink: "/table/12", status: "active" },
+  { id: "table-15", number: 15, seats: 6, zone: "Main Room", qrLink: "/table/15", status: "active" },
+  { id: "table-21", number: 21, seats: 4, zone: "Patio", qrLink: "/table/21", status: "disabled" },
+];
+
+export const restaurantSettings: RestaurantSettings = {
+  name: "RestaurantFlow Demo",
+  logoPlaceholder: "RF",
+  primaryColor: "#f59e0b",
+  currency: "DZD",
+  serviceFee: 5,
+  taxRate: 19,
+  defaultLanguage: "French",
+  languages: ["French", "Arabic", "English"],
+};
+
+export const staffMembers: StaffMember[] = [
+  { id: "staff-1", name: "Lina Benali", role: "Owner", area: "Front of house", status: "active" },
+  { id: "staff-2", name: "Amir Khelifi", role: "Manager", area: "Service", status: "active" },
+  { id: "staff-3", name: "Nadia Rahmani", role: "Waiter", area: "Terrace", status: "active" },
+  { id: "staff-4", name: "Sofiane Dali", role: "Kitchen", area: "Hot line", status: "active" },
+  { id: "staff-5", name: "Meriem Belkacem", role: "Cashier", area: "Checkout", status: "disabled" },
 ];
 
 export const tables: Table[] = [

@@ -5,6 +5,7 @@ const demos = [
   { href: "/waiter", title: "Waiter Dashboard", description: "Serve ready dishes and manage floor requests with clear status updates." },
   { href: "/kitchen", title: "Kitchen Screen", description: "Move orders through the service cycle with a fast operational board." },
   { href: "/manager", title: "Manager Dashboard", description: "Review revenue, service pace, and operational bottlenecks at a glance." },
+  { href: "/admin", title: "Admin Backoffice", description: "Configure menu items, tables, QR codes, branding, and staff settings." },
 ];
 
 const pricing = [
