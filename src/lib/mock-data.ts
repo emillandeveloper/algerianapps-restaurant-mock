@@ -2,7 +2,7 @@ import type {
   AdminCategory,
   AdminTable,
   KitchenTicket,
-  ManagerMetric,
+  ManagerMetrics,
   MenuCategory,
   MenuItem,
   Order,
@@ -11,24 +11,26 @@ import type {
   StaffMember,
   Table,
   TagOption,
-  WaiterRequest,
+  CustomerRequest,
 } from "@/lib/types";
 
 export const restaurantInfo: RestaurantInfo = {
+  id: "restaurant-flow",
   name: "RestaurantFlow Demo",
+  slug: "restaurant-flow",
   tagline: "QR ordering, kitchen coordination, and manager insights for modern restaurants.",
   city: "Algiers",
   currency: "DZD",
 };
 
 export const menuCategories: MenuCategory[] = [
-  { id: "starters", name: "Starters", description: "Warm welcomes and light bites" },
-  { id: "mains", name: "Mains", description: "Signature plates and tajines" },
-  { id: "grill", name: "Grill", description: "Sizzling favorites from the grill" },
-  { id: "desserts", name: "Desserts", description: "Sweet finishes" },
-  { id: "drinks", name: "Drinks", description: "Fresh juices and traditional teas" },
-  { id: "hot-drinks", name: "Hot Drinks", description: "Tea, coffee, and warming specials" },
-  { id: "traditional", name: "Traditional Dishes", description: "Classic regional recipes" },
+  { id: "starters", restaurantId: "restaurant-flow", name: "Starters", description: "Warm welcomes and light bites", order: 1 },
+  { id: "mains", restaurantId: "restaurant-flow", name: "Mains", description: "Signature plates and tajines", order: 2 },
+  { id: "grill", restaurantId: "restaurant-flow", name: "Grill", description: "Sizzling favorites from the grill", order: 3 },
+  { id: "desserts", restaurantId: "restaurant-flow", name: "Desserts", description: "Sweet finishes", order: 4 },
+  { id: "drinks", restaurantId: "restaurant-flow", name: "Drinks", description: "Fresh juices and traditional teas", order: 5 },
+  { id: "hot-drinks", restaurantId: "restaurant-flow", name: "Hot Drinks", description: "Tea, coffee, and warming specials", order: 6 },
+  { id: "traditional", restaurantId: "restaurant-flow", name: "Traditional Dishes", description: "Classic regional recipes", order: 7 },
 ];
 
 export const adminCategories: AdminCategory[] = [
@@ -56,82 +58,90 @@ export const adminTags: TagOption[] = [
 export const menuItems: MenuItem[] = [
   {
     id: "chorba",
+    restaurantId: "restaurant-flow",
     name: "Chorba",
     description: "Slow-simmered lamb broth with coriander and lemon.",
     priceDzd: 1800,
     categoryId: "starters",
     tags: ["popular", "hearty"],
-    availability: "active",
+    status: "active",
     preparationStation: "Kitchen",
   },
   {
     id: "bourek",
+    restaurantId: "restaurant-flow",
     name: "Bourek",
     description: "Golden pastry filled with spiced potatoes and herbs.",
     priceDzd: 1300,
     categoryId: "starters",
     tags: ["vegetarian", "popular"],
-    availability: "active",
+    status: "active",
     preparationStation: "Kitchen",
   },
   {
     id: "couscous-royal",
+    restaurantId: "restaurant-flow",
     name: "Couscous Royal",
     description: "Tender lamb, chicken, and seasonal vegetables over fluffy couscous.",
     priceDzd: 4200,
     categoryId: "mains",
     tags: ["signature", "family"],
-    availability: "active",
+    status: "active",
     preparationStation: "Kitchen",
   },
   {
     id: "chicken-tajine",
+    restaurantId: "restaurant-flow",
     name: "Chicken Tajine",
     description: "Apricot and saffron tajine with caramelized onions.",
     priceDzd: 3200,
     categoryId: "mains",
     tags: ["popular", "spicy"],
-    availability: "active",
+    status: "active",
     preparationStation: "Kitchen",
   },
   {
     id: "merguez",
+    restaurantId: "restaurant-flow",
     name: "Grilled Merguez",
     description: "Smoky lamb sausages served with grilled peppers.",
     priceDzd: 2600,
     categoryId: "grill",
     tags: ["spicy", "grill"],
-    availability: "active",
+    status: "active",
     preparationStation: "Kitchen",
   },
   {
     id: "mint-tea",
+    restaurantId: "restaurant-flow",
     name: "Mint Tea",
     description: "Fresh mint and green tea with a citrus finish.",
     priceDzd: 800,
     categoryId: "hot-drinks",
     tags: ["traditional", "refreshing"],
-    availability: "active",
+    status: "active",
     preparationStation: "Bar",
   },
   {
     id: "hamoud-boualem",
+    restaurantId: "restaurant-flow",
     name: "Hamoud Boualem",
     description: "Sparkling citrus soda with a bright, floral profile.",
     priceDzd: 900,
     categoryId: "drinks",
     tags: ["signature"],
-    availability: "hidden",
+    status: "hidden",
     preparationStation: "Bar",
   },
   {
     id: "lava-cake",
+    restaurantId: "restaurant-flow",
     name: "Chocolate Lava Cake",
     description: "Warm dark chocolate center with vanilla cream.",
     priceDzd: 1700,
     categoryId: "desserts",
     tags: ["dessert", "popular"],
-    availability: "sold-out",
+    status: "sold-out",
     preparationStation: "Dessert",
   },
 ];
@@ -152,61 +162,76 @@ export const restaurantSettings: RestaurantSettings = {
   taxRate: 19,
   defaultLanguage: "French",
   languages: ["French", "Arabic", "English"],
+  rtlSupportPlanned: true,
 };
 
 export const staffMembers: StaffMember[] = [
-  { id: "staff-1", name: "Lina Benali", role: "Owner", area: "Front of house", status: "active" },
-  { id: "staff-2", name: "Amir Khelifi", role: "Manager", area: "Service", status: "active" },
-  { id: "staff-3", name: "Nadia Rahmani", role: "Waiter", area: "Terrace", status: "active" },
-  { id: "staff-4", name: "Sofiane Dali", role: "Kitchen", area: "Hot line", status: "active" },
-  { id: "staff-5", name: "Meriem Belkacem", role: "Cashier", area: "Checkout", status: "disabled" },
+  { id: "staff-1", restaurantId: "restaurant-flow", branchId: "branch-1", name: "Lina Benali", role: "Owner", area: "Front of house", status: "active" },
+  { id: "staff-2", restaurantId: "restaurant-flow", branchId: "branch-1", name: "Amir Khelifi", role: "Manager", area: "Service", status: "active" },
+  { id: "staff-3", restaurantId: "restaurant-flow", branchId: "branch-1", name: "Nadia Rahmani", role: "Waiter", area: "Terrace", status: "active" },
+  { id: "staff-4", restaurantId: "restaurant-flow", branchId: "branch-1", name: "Sofiane Dali", role: "Kitchen", area: "Hot line", status: "active" },
+  { id: "staff-5", restaurantId: "restaurant-flow", branchId: "branch-1", name: "Meriem Belkacem", role: "Cashier", area: "Checkout", status: "disabled" },
 ];
 
 export const tables: Table[] = [
-  { id: "table-8", number: 8, seats: 4, zone: "Terrace" },
-  { id: "table-12", number: 12, seats: 2, zone: "Window" },
-  { id: "table-15", number: 15, seats: 6, zone: "Main Room" },
-  { id: "table-21", number: 21, seats: 4, zone: "Patio" },
+  { id: "table-8", restaurantId: "restaurant-flow", branchId: "branch-1", number: 8, seats: 4, zone: "Terrace", qrLink: "/table/8", status: "active" },
+  { id: "table-12", restaurantId: "restaurant-flow", branchId: "branch-1", number: 12, seats: 2, zone: "Window", qrLink: "/table/12", status: "active" },
+  { id: "table-15", restaurantId: "restaurant-flow", branchId: "branch-1", number: 15, seats: 6, zone: "Main Room", qrLink: "/table/15", status: "active" },
+  { id: "table-21", restaurantId: "restaurant-flow", branchId: "branch-1", number: 21, seats: 4, zone: "Patio", qrLink: "/table/21", status: "disabled" },
 ];
 
 export const initialOrders: Order[] = [
   {
     id: "order-101",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 8,
     status: "ready",
     items: [
-      { itemId: "chicken-tajine", name: "Chicken Tajine", quantity: 2, notes: "Extra sauce", priceDzd: 3200 },
-      { itemId: "mint-tea", name: "Mint Tea", quantity: 2, notes: "No sugar", priceDzd: 800 },
+      { id: "order-101-item-1", itemId: "chicken-tajine", name: "Chicken Tajine", quantity: 2, notes: "Extra sauce", priceDzd: 3200 },
+      { id: "order-101-item-2", itemId: "mint-tea", name: "Mint Tea", quantity: 2, notes: "No sugar", priceDzd: 800 },
     ],
     elapsedMinutes: 18,
     createdAt: "10:15",
+    updatedAt: "10:15",
+    timeline: { createdAt: "10:15", readyAt: "10:33" },
   },
   {
     id: "order-102",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 12,
-    status: "preparing",
+    status: "in-preparation",
     items: [
-      { itemId: "couscous-royal", name: "Couscous Royal", quantity: 1, notes: "Less spice", priceDzd: 4200 },
+      { id: "order-102-item-1", itemId: "couscous-royal", name: "Couscous Royal", quantity: 1, notes: "Less spice", priceDzd: 4200 },
     ],
     elapsedMinutes: 24,
     createdAt: "10:05",
+    updatedAt: "10:05",
+    timeline: { createdAt: "10:05", preparationStartedAt: "10:10" },
   },
   {
     id: "order-103",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 15,
     status: "accepted",
     items: [
-      { itemId: "merguez", name: "Grilled Merguez", quantity: 3, notes: "Bring sauces", priceDzd: 2600 },
-      { itemId: "lava-cake", name: "Chocolate Lava Cake", quantity: 2, notes: "", priceDzd: 1700 },
+      { id: "order-103-item-1", itemId: "merguez", name: "Grilled Merguez", quantity: 3, notes: "Bring sauces", priceDzd: 2600 },
+      { id: "order-103-item-2", itemId: "lava-cake", name: "Chocolate Lava Cake", quantity: 2, notes: "", priceDzd: 1700 },
     ],
     elapsedMinutes: 12,
     createdAt: "09:50",
+    updatedAt: "09:50",
+    timeline: { createdAt: "09:50", acceptedAt: "09:52" },
   },
 ];
 
 export const initialKitchenTickets: KitchenTicket[] = [
   {
     id: "ticket-1",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 8,
     items: [
       { name: "Chicken Tajine", quantity: 2, note: "Extra sauce" },
@@ -218,14 +243,18 @@ export const initialKitchenTickets: KitchenTicket[] = [
   },
   {
     id: "ticket-2",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 12,
     items: [{ name: "Couscous Royal", quantity: 1, note: "Less spice" }],
-    status: "preparing",
+    status: "in-preparation",
     elapsedMinutes: 24,
     delayed: true,
   },
   {
     id: "ticket-3",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 15,
     items: [
       { name: "Grilled Merguez", quantity: 3, note: "Bring sauces" },
@@ -237,26 +266,32 @@ export const initialKitchenTickets: KitchenTicket[] = [
   },
 ];
 
-export const initialWaiterRequests: WaiterRequest[] = [
+export const initialWaiterRequests: CustomerRequest[] = [
   {
     id: "request-1",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 8,
     type: "waiter-call",
     status: "pending",
     message: "Customer requested a refill and a quick check-in.",
     elapsedMinutes: 7,
+    createdAt: "10:20",
   },
   {
     id: "request-2",
+    restaurantId: "restaurant-flow",
+    branchId: "branch-1",
     tableNumber: 21,
     type: "bill-request",
     status: "pending",
     message: "Guests are ready for the bill after dessert.",
     elapsedMinutes: 4,
+    createdAt: "10:25",
   },
 ];
 
-export const managerMetrics: ManagerMetric[] = [
+export const managerMetrics: ManagerMetrics[] = [
   { label: "Today’s revenue", value: "€18,540", detail: "+12% vs yesterday" },
   { label: "Orders today", value: "128", detail: "8 tables on peak turnover" },
   { label: "Avg ticket", value: "€145", detail: "Up from €132 last week" },

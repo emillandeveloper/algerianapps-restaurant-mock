@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { initialKitchenTickets } from "@/lib/mock-data";
 import type { KitchenTicket } from "@/lib/types";
 import { formatTime } from "@/lib/utils";
+import { getKitchenTicketsByRestaurant } from "@/lib/services/order-service";
 
 const columnStyles = {
   new: "border-slate-200 bg-slate-50",
@@ -13,14 +13,14 @@ const columnStyles = {
 };
 
 export default function KitchenPage() {
-  const [tickets, setTickets] = useState(initialKitchenTickets);
+  const [tickets, setTickets] = useState(getKitchenTicketsByRestaurant("restaurant-flow"));
 
   const updateTicket = (ticketId: string, status: KitchenTicket["status"]) => {
     setTickets((current) => current.map((ticket) => (ticket.id === ticketId ? { ...ticket, status } : ticket)));
   };
 
   const newAndAccepted = tickets.filter((ticket) => ticket.status === "new" || ticket.status === "accepted");
-  const preparing = tickets.filter((ticket) => ticket.status === "preparing");
+  const preparing = tickets.filter((ticket) => ticket.status === "in-preparation");
   const ready = tickets.filter((ticket) => ticket.status === "ready");
 
   return (
@@ -61,7 +61,7 @@ export default function KitchenPage() {
                     <button onClick={() => updateTicket(ticket.id, "accepted")} className="rounded-full bg-slate-900 px-3 py-1.5 text-sm font-medium text-white">
                       Accept order
                     </button>
-                    <button onClick={() => updateTicket(ticket.id, "preparing")} className="rounded-full border border-amber-300 px-3 py-1.5 text-sm font-medium text-amber-700">
+                    <button onClick={() => updateTicket(ticket.id, "in-preparation")} className="rounded-full border border-amber-300 px-3 py-1.5 text-sm font-medium text-amber-700">
                       Start prep
                     </button>
                   </div>

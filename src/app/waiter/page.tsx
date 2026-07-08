@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { initialOrders, initialWaiterRequests } from "@/lib/mock-data";
 import { formatTime } from "@/lib/utils";
+import { getCustomerRequestsByRestaurant, getOrdersByRestaurant } from "@/lib/services/order-service";
 
 export default function WaiterPage() {
-  const [orders, setOrders] = useState(initialOrders);
-  const [requests, setRequests] = useState(initialWaiterRequests);
+  const [orders, setOrders] = useState(getOrdersByRestaurant("restaurant-flow"));
+  const [requests, setRequests] = useState(getCustomerRequestsByRestaurant("restaurant-flow"));
 
   const markServed = (orderId: string) => {
     setOrders((current) => current.map((order) => (order.id === orderId ? { ...order, status: "served" } : order)));

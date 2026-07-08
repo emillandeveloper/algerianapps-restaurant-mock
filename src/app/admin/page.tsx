@@ -2,25 +2,21 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  adminCategories as initialAdminCategories,
-  adminTags as initialAdminTags,
-  adminTables as initialAdminTables,
-  menuItems as initialMenuItems,
-  restaurantSettings as initialRestaurantSettings,
-  staffMembers as initialStaffMembers,
-} from "@/lib/mock-data";
 import type {
   AdminCategory,
   AdminTable,
   MenuItem,
-  MenuItemAvailability,
-  MenuItemPreparationStation,
+  MenuItemStatus,
+  PreparationStation,
   RestaurantSettings,
   StaffMember,
   TagOption,
 } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
+import { getMenuCategoriesByRestaurant, getMenuItemsByRestaurant, getMenuTagsByRestaurant } from "@/lib/services/menu-service";
+import { getRestaurantSettingsById } from "@/lib/services/restaurant-service";
+import { getStaffMembersByRestaurant } from "@/lib/services/staff-service";
+import { getTablesByRestaurantId } from "@/lib/services/table-service";
 
 const tabs = ["menu", "categories", "tables", "branding", "staff"] as const;
 
@@ -32,8 +28,8 @@ type ItemFormState = {
   categoryId: string;
   priceDzd: string;
   tags: string[];
-  availability: MenuItemAvailability;
-  preparationStation: MenuItemPreparationStation;
+  availability: MenuItemStatus;
+  preparationStation: PreparationStation;
 };
 
 const defaultItemFormState = {
@@ -42,29 +38,47 @@ const defaultItemFormState = {
   categoryId: "starters",
   priceDzd: "",
   tags: [] as string[],
-  availability: "active" as MenuItemAvailability,
-  preparationStation: "Kitchen" as MenuItemPreparationStation,
+  availability: "active" as MenuItemStatus,
+  preparationStation: "Kitchen" as PreparationStation,
 };
 
-const statusStyle: Record<MenuItemAvailability, string> = {
+const statusStyle: Record<MenuItemStatus, string> = {
   active: "bg-emerald-100 text-emerald-700",
   hidden: "bg-slate-100 text-slate-700",
   "sold-out": "bg-amber-100 text-amber-700",
 };
 
+const fallbackSettings: RestaurantSettings = {
+  name: "RestaurantFlow Demo",
+  logoPlaceholder: "RF",
+  primaryColor: "#f59e0b",
+  currency: "DZD",
+  serviceFee: 5,
+  taxRate: 19,
+  defaultLanguage: "French",
+  languages: ["French", "Arabic", "English"],
+  rtlSupportPlanned: true,
+};
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<Tab>("menu");
-  const [items, setItems] = useState<MenuItem[]>(initialMenuItems);
-  const [categories, setCategories] = useState<AdminCategory[]>(initialAdminCategories);
-  const [tags, setTags] = useState<TagOption[]>(initialAdminTags);
-  const [tables, setTables] = useState<AdminTable[]>(initialAdminTables);
-  const [settings, setSettings] = useState<RestaurantSettings>(initialRestaurantSettings);
-  const [staff, setStaff] = useState<StaffMember[]>(initialStaffMembers);
+  const initialCategories = getMenuCategoriesByRestaurant("restaurant-flow") as AdminCategory[];
+  const initialTags = getMenuTagsByRestaurant("restaurant-flow") as TagOption[];
+  const initialTables = getTablesByRestaurantId("restaurant-flow") as AdminTable[];
+  const initialItems = getMenuItemsByRestaurant("restaurant-flow");
+  const initialSettings = getRestaurantSettingsById("restaurant-flow");
+  const initialStaff = getStaffMembersByRestaurant("restaurant-flow");
+  const [items, setItems] = useState<MenuItem[]>(initialItems);
+  const [categories, setCategories] = useState<AdminCategory[]>(initialCategories);
+  const [tags, setTags] = useState<TagOption[]>(initialTags);
+  const [tables, setTables] = useState<AdminTable[]>(initialTables);
+  const [settings, setSettings] = useState<RestaurantSettings>(initialSettings ?? fallbackSettings);
+  const [staff, setStaff] = useState<StaffMember[]>(initialStaff);
   const [feedback, setFeedback] = useState("Local backoffice changes are simulated for this demo.");
   const [showItemForm, setShowItemForm] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [itemForm, setItemForm] = useState<ItemFormState>(defaultItemFormState);
-  const [previewQrTableId, setPreviewQrTableId] = useState<string | null>(initialAdminTables[0]?.id ?? null);
+  const [previewQrTableId, setPreviewQrTableId] = useState<string | null>(initialTables[0]?.id ?? null);
 
   const categoryOptions = useMemo(
     () => categories.map((category) => ({ id: category.id, name: category.name })),
@@ -91,7 +105,7 @@ export default function AdminPage() {
       categoryId: item.categoryId,
       priceDzd: String(item.priceDzd),
       tags: item.tags,
-      availability: item.availability,
+      availability: item.status,
       preparationStation: item.preparationStation,
     });
     setShowItemForm(true);
@@ -107,12 +121,13 @@ export default function AdminPage() {
 
     const payload: MenuItem = {
       id: editingItem?.id ?? `item-${Date.now()}`,
+      restaurantId: "restaurant-flow",
       name: itemForm.name,
       description: itemForm.description,
       priceDzd: parsedPrice,
       categoryId: itemForm.categoryId,
       tags: itemForm.tags,
-      availability: itemForm.availability,
+      status: itemForm.availability,
       preparationStation: itemForm.preparationStation,
     };
 
@@ -126,15 +141,15 @@ export default function AdminPage() {
     resetItemForm();
   };
 
-  const updateItemAvailability = (itemId: string, next: MenuItemAvailability) => {
-    setItems((current) => current.map((item) => (item.id === itemId ? { ...item, availability: next } : item)));
+  const updateItemAvailability = (itemId: string, next: MenuItemStatus) => {
+    setItems((current) => current.map((item) => (item.id === itemId ? { ...item, status: next } : item)));
     setFeedback("Availability updated for this menu item.");
   };
 
   const toggleItemVisibility = (itemId: string) => {
     setItems((current) =>
       current.map((item) =>
-        item.id === itemId ? { ...item, availability: item.availability === "hidden" ? "active" : "hidden" } : item,
+        item.id === itemId ? { ...item, status: item.status === "hidden" ? "active" : "hidden" } : item,
       ),
     );
     setFeedback("Menu visibility updated locally.");
@@ -210,7 +225,7 @@ export default function AdminPage() {
     setStaff((current) =>
       current.map((member) => {
         if (member.id !== staffId) return member;
-        const roles = ["Owner", "Manager", "Waiter", "Kitchen", "Cashier"];
+        const roles: StaffMember["role"][] = ["Owner", "Manager", "Waiter", "Kitchen", "Cashier"];
         const currentIndex = roles.indexOf(member.role);
         const nextRole = roles[(currentIndex + 1) % roles.length];
         return { ...member, role: nextRole };
@@ -229,6 +244,8 @@ export default function AdminPage() {
   const addStaffMember = () => {
     const newMember: StaffMember = {
       id: `staff-${Date.now()}`,
+      restaurantId: "restaurant-flow",
+      branchId: "branch-1",
       name: "New Staff",
       role: "Waiter",
       area: "Floor",
@@ -289,8 +306,8 @@ export default function AdminPage() {
                           <p className="text-lg font-semibold">{item.name}</p>
                           <p className="mt-1 text-sm text-slate-600">{item.description}</p>
                         </div>
-                        <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${statusStyle[item.availability]}`}>
-                          {item.availability}
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${statusStyle[item.status]}`}>
+                          {item.status}
                         </span>
                       </div>
                       <div className="mt-4 flex flex-wrap gap-2 text-sm text-slate-600">
@@ -311,7 +328,7 @@ export default function AdminPage() {
                           Mark sold out
                         </button>
                         <button onClick={() => toggleItemVisibility(item.id)} className="rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700">
-                          {item.availability === "hidden" ? "Activate" : "Hide"}
+                          {item.status === "hidden" ? "Activate" : "Hide"}
                         </button>
                       </div>
                     </article>
@@ -365,7 +382,7 @@ export default function AdminPage() {
                       />
                       <select
                         value={itemForm.availability}
-                        onChange={(event) => setItemForm((current) => ({ ...current, availability: event.target.value as MenuItemAvailability }))}
+                        onChange={(event) => setItemForm((current) => ({ ...current, availability: event.target.value as MenuItemStatus }))}
                         className="w-full rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm outline-none"
                       >
                         <option value="active">Active</option>
@@ -375,7 +392,7 @@ export default function AdminPage() {
                     </div>
                     <select
                       value={itemForm.preparationStation}
-                      onChange={(event) => setItemForm((current) => ({ ...current, preparationStation: event.target.value as MenuItemPreparationStation }))}
+                      onChange={(event) => setItemForm((current) => ({ ...current, preparationStation: event.target.value as PreparationStation }))}
                       className="w-full rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm outline-none"
                     >
                       <option value="Kitchen">Kitchen</option>
@@ -385,7 +402,7 @@ export default function AdminPage() {
                     <div>
                       <p className="mb-2 text-sm text-slate-300">Tags</p>
                       <div className="flex flex-wrap gap-2">
-                        {initialAdminTags.map((tag) => {
+                        {initialTags.map((tag) => {
                           const isSelected = itemForm.tags.includes(tag.label);
                           return (
                             <button
@@ -537,32 +554,32 @@ export default function AdminPage() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <label className="text-sm text-slate-600">
                     <span className="mb-1 block font-medium">Restaurant name</span>
-                    <input value={settings.name} onChange={(event) => updateSetting("name", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                    <input value={settings?.name ?? ""} onChange={(event) => updateSetting("name", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
                   </label>
                   <label className="text-sm text-slate-600">
                     <span className="mb-1 block font-medium">Logo placeholder</span>
-                    <input value={settings.logoPlaceholder} onChange={(event) => updateSetting("logoPlaceholder", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                    <input value={settings?.logoPlaceholder ?? ""} onChange={(event) => updateSetting("logoPlaceholder", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
                   </label>
                   <label className="text-sm text-slate-600">
                     <span className="mb-1 block font-medium">Primary brand color</span>
-                    <input type="color" value={settings.primaryColor} onChange={(event) => updateSetting("primaryColor", event.target.value)} className="h-11 w-full rounded-xl border border-slate-200" />
+                    <input type="color" value={settings?.primaryColor ?? "#f59e0b"} onChange={(event) => updateSetting("primaryColor", event.target.value)} className="h-11 w-full rounded-xl border border-slate-200" />
                   </label>
                   <label className="text-sm text-slate-600">
                     <span className="mb-1 block font-medium">Currency</span>
-                    <input value={settings.currency} onChange={(event) => updateSetting("currency", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                    <input value={settings?.currency ?? "DZD"} onChange={(event) => updateSetting("currency", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
                   </label>
                   <label className="text-sm text-slate-600">
                     <span className="mb-1 block font-medium">Service fee</span>
-                    <input type="number" value={settings.serviceFee} onChange={(event) => updateSetting("serviceFee", Number(event.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                    <input type="number" value={settings?.serviceFee ?? 0} onChange={(event) => updateSetting("serviceFee", Number(event.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
                   </label>
                   <label className="text-sm text-slate-600">
                     <span className="mb-1 block font-medium">Tax rate</span>
-                    <input type="number" value={settings.taxRate} onChange={(event) => updateSetting("taxRate", Number(event.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
+                    <input type="number" value={settings?.taxRate ?? 0} onChange={(event) => updateSetting("taxRate", Number(event.target.value))} className="w-full rounded-xl border border-slate-200 px-3 py-2" />
                   </label>
                   <label className="text-sm text-slate-600">
                     <span className="mb-1 block font-medium">Default language</span>
-                    <select value={settings.defaultLanguage} onChange={(event) => updateSetting("defaultLanguage", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2">
-                      {settings.languages.map((language) => (
+                    <select value={settings?.defaultLanguage ?? "French"} onChange={(event) => updateSetting("defaultLanguage", event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2">
+                      {(settings?.languages ?? []).map((language) => (
                         <option key={language} value={language}>
                           {language}
                         </option>
@@ -588,16 +605,16 @@ export default function AdminPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-slate-300">Restaurant identity</p>
-                      <h3 className="text-xl font-semibold">{settings.name}</h3>
+                      <h3 className="text-xl font-semibold">{settings?.name}</h3>
                     </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-sm font-semibold" style={{ backgroundColor: settings.primaryColor }}>
-                      {settings.logoPlaceholder.slice(0, 2).toUpperCase()}
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-sm font-semibold" style={{ backgroundColor: settings?.primaryColor ?? "#f59e0b" }}>
+                      {(settings?.logoPlaceholder ?? "RF").slice(0, 2).toUpperCase()}
                     </div>
                   </div>
                   <div className="mt-4 rounded-2xl bg-slate-900/60 p-3 text-sm text-slate-300">
-                    <p>Currency: {settings.currency}</p>
-                    <p>Service fee: {settings.serviceFee}%</p>
-                    <p>Tax rate: {settings.taxRate}%</p>
+                    <p>Currency: {settings?.currency ?? "DZD"}</p>
+                    <p>Service fee: {settings?.serviceFee ?? 0}%</p>
+                    <p>Tax rate: {settings?.taxRate ?? 0}%</p>
                     <p className="mt-2 text-amber-300">Arabic / RTL support: coming soon</p>
                   </div>
                 </div>

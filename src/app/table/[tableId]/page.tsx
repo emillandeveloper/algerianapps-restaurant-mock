@@ -3,17 +3,23 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { menuCategories, menuItems, restaurantInfo, tables } from "@/lib/mock-data";
-import type { MenuItem, OrderItemDraft, OrderStatus } from "@/lib/types";
+import type { MenuItem, OrderItem, OrderStatus } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
+import { getMenuCategoriesByRestaurant, getMenuItemsByRestaurant } from "@/lib/services/menu-service";
+import { getRestaurantById } from "@/lib/services/restaurant-service";
+import { getTablesByRestaurantId } from "@/lib/services/table-service";
 
-const statusSteps: OrderStatus[] = ["new", "accepted", "preparing", "ready", "served", "completed"];
+const statusSteps: OrderStatus[] = ["new", "accepted", "in-preparation", "ready", "served", "completed"];
 
 export default function TablePage() {
   const params = useParams<{ tableId: string }>();
+  const restaurant = getRestaurantById("restaurant-flow");
+  const tables = getTablesByRestaurantId("restaurant-flow");
+  const menuCategories = getMenuCategoriesByRestaurant("restaurant-flow");
+  const menuItems = getMenuItemsByRestaurant("restaurant-flow");
   const table = tables.find((item) => item.id === `table-${params.tableId}`) ?? tables[0];
   const [activeCategory, setActiveCategory] = useState("starters");
-  const [cart, setCart] = useState<OrderItemDraft[]>([]);
+  const [cart, setCart] = useState<OrderItem[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [orderStatus, setOrderStatus] = useState<OrderStatus>("new");
 
@@ -30,7 +36,7 @@ export default function TablePage() {
           entry.itemId === item.id ? { ...entry, quantity: entry.quantity + 1 } : entry,
         );
       }
-      return [...current, { itemId: item.id, name: item.name, quantity: 1, notes: "", priceDzd: item.priceDzd }];
+      return [...current, { id: `${item.id}-${Date.now()}`, itemId: item.id, name: item.name, quantity: 1, notes: "", priceDzd: item.priceDzd }];
     });
     setFeedback(`${item.name} added to the order.`);
   };
@@ -70,9 +76,9 @@ export default function TablePage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-orange-100 bg-white/80 p-4 shadow-sm backdrop-blur">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">{restaurantInfo.name}</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">{restaurant?.name}</p>
             <h1 className="text-2xl font-semibold">Table {table.number}</h1>
-            <p className="text-sm text-slate-600">{restaurantInfo.tagline}</p>
+            <p className="text-sm text-slate-600">{restaurant?.tagline}</p>
           </div>
           <Link href="/" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-orange-400 hover:text-orange-600">
             Back home

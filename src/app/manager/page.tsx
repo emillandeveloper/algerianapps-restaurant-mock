@@ -1,15 +1,22 @@
 import Link from "next/link";
 import {
-  bottlenecks,
-  managerMetrics,
-  orderStatusDistribution,
-  peakHours,
-  revenueByHour,
-  staffMetrics,
-  topSellingDishes,
-} from "@/lib/mock-data";
+  getBottlenecksByRestaurant,
+  getManagerMetricsByRestaurant,
+  getOrderStatusDistributionByRestaurant,
+  getPeakHoursByRestaurant,
+  getRevenueByHourByRestaurant,
+  getStaffMetricsByRestaurant,
+  getTopSellingDishesByRestaurant,
+} from "@/lib/services/metrics-service";
 
 export default function ManagerPage() {
+  const managerMetrics = getManagerMetricsByRestaurant("restaurant-flow");
+  const peakHours = getPeakHoursByRestaurant("restaurant-flow");
+  const revenueByHour = getRevenueByHourByRestaurant("restaurant-flow");
+  const orderStatusDistribution = getOrderStatusDistributionByRestaurant("restaurant-flow");
+  const topSellingDishes = getTopSellingDishesByRestaurant("restaurant-flow");
+  const bottlenecks = getBottlenecksByRestaurant("restaurant-flow");
+  const staffMetrics = getStaffMetricsByRestaurant("restaurant-flow");
   const maxPeakHour = Math.max(...peakHours.map((hour) => hour.value));
   const maxRevenue = Math.max(...revenueByHour.map((entry) => entry.value));
 
